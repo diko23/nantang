@@ -11,7 +11,7 @@
     "dev:server": "pnpm --filter @nantang/server start",
     "dev:web": "pnpm --filter @nantang/web dev",
     "typecheck": "pnpm -r typecheck",
-    "lint": "eslint apps/*/src --max-warnings 0",
+    "lint": "eslint apps/*/src packages/*/src --max-warnings 0",
     "test": "vitest run"
   },
   "devDependencies": {
