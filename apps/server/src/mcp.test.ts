@@ -13,8 +13,8 @@ const names = [
   'make_move', 'wait_for_turn', 'resign',
 ];
 
-async function setup({ onTestFinished }: TestContext) {
-  const server = buildServer({ mcp: true });
+async function setup({ onTestFinished }: TestContext, web = false) {
+  const server = buildServer({ mcp: true, web });
   const sockets = new Set<Socket>();
   server.server.on('connection', socket => {
     sockets.add(socket);
@@ -336,4 +336,37 @@ test('local endpoint checks Host and Origin before parsing and keeps health unch
   const malformed = await fetch(url, { method: 'POST', headers, body: '{"PRIVATE_MARKER":' });
   expect(malformed.status).toBe(400);
   expect(await malformed.text()).not.toContain('PRIVATE_MARKER');
+});
+
+test('HTTP join, move and resignation wake MCP waiters on the same match', async ctx => {
+  const { connect, call, url, nextWait } = await setup(ctx, true);
+  const client = await connect();
+  const white = await call(client, 'create_match', { player_id: 'white' });
+  const match = { match_id: white.data.match_id };
+  async function post(action: string, body: object, token?: string) {
+    const response = await fetch(new URL('/api/' + action, url), {
+      method: 'POST', body: JSON.stringify({ ...match, ...body }),
+      headers: { 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) },
+    });
+    expect(response.status).toBe(200);
+    return response.json();
+  }
+  async function wake(action: string, body: object, token?: string) {
+    const started = nextWait();
+    const wait = call(client, 'wait_for_turn', { ...match, timeout_ms: 2000 }, white.token);
+    await started;
+    const { seat_token, ...board } = await post(action, body, token);
+    expect((await wait).data).toMatchObject({ ...board, timed_out: false });
+    expect((await call(client, 'get_board', match)).data).toEqual(board);
+    return seat_token;
+  }
+  const black = await wake('join', { player_id: 'black' });
+  const play = async (move: string, revision: number) => {
+    const result = await call(client, 'make_move', { ...match, move, revision, request_id: move }, white.token);
+    expect(await post('board', {})).toEqual(result.data);
+  };
+  await play('e2e4', 1);
+  await wake('move', { revision: 2, request_id: 'reply', move: 'e7e5' }, black);
+  await play('g1f3', 3);
+  await wake('resign', { revision: 4, request_id: 'done' }, black);
 });
