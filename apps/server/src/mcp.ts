@@ -7,6 +7,7 @@ import {
 import type { FastifyError, FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { createTools } from './mcp-tools.ts';
+import type { Matches } from './matches.ts';
 
 // The SDK can include validation details in errors before a tool handler runs.
 class LocalTransport extends StreamableHTTPServerTransport {
@@ -19,15 +20,10 @@ class LocalTransport extends StreamableHTTPServerTransport {
   }
 }
 
-export async function registerMcp(server: FastifyInstance) {
-  const tools = createTools();
+export async function registerMcp(server: FastifyInstance, { matches }: { matches: Matches }) {
+  const tools = createTools(matches);
 
   server.addHook('onRequest', async (request, reply) => {
-    const { host, origin } = request.headers;
-    const expected = `127.0.0.1:${request.socket.localPort}`;
-    if (host !== expected || (origin !== undefined && origin !== `http://${expected}`)) {
-      return reply.code(403).send({ error: 'Forbidden' });
-    }
     if (request.method !== 'POST') {
       return reply.header('Allow', 'POST').code(405).send({ error: 'Method not allowed' });
     }
@@ -59,6 +55,7 @@ export async function registerMcp(server: FastifyInstance) {
 
     reply.hijack();
     const response = reply.raw;
+    response.setHeader('Cache-Control', 'no-store');
     const close = () => { void mcp.close(); };
     response.once('close', close);
     try {

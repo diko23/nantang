@@ -5,10 +5,12 @@
   "scripts": {
     "start": "node src/index.ts",
     "mcp:local": "node src/mcp-local.ts",
+    "web:local": "node src/web-local.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "@nantang/bot-simulation": "workspace:*",
     "@nantang/game-chess": "workspace:*",
     "@nantang/game-core": "workspace:*",
     "@nantang/match-controller": "workspace:*",
