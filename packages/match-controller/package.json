@@ -1,0 +1,16 @@
+{
+  "name": "@nantang/match-controller",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nantang/game-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@nantang/game-chess": "workspace:*",
+    "@types/node": "^22.20.5"
+  }
+}

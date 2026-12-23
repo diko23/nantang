@@ -222,6 +222,19 @@ importers:
 
   packages/game-core: {}
 
+  packages/match-controller:
+    dependencies:
+      '@nantang/game-core':
+        specifier: workspace:*
+        version: link:../game-core
+    devDependencies:
+      '@nantang/game-chess':
+        specifier: workspace:*
+        version: link:../game-chess
+      '@types/node':
+        specifier: ^22.20.5
+        version: 22.20.8
+
 packages:
 
   '@cacheable/memory@2.2.2':
