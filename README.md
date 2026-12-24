@@ -31,6 +31,18 @@ server dengan Ctrl+C, ulangi build dan jalankan kembali server.
 `pnpm dev:web` hanya menjalankan Vite tanpa API. `pnpm dev:server`
 tetap hanya menyediakan pemeriksaan kesehatan.
 
+Pilih **Mulai bermain** untuk memegang Putih melawan Baut. Pilih bidak dan
+tujuannya dengan ketukan atau tombol panah dan Enter. Esc membatalkan
+pilihan. Jika respons langkah terputus, pilih **Muat ulang posisi** agar
+web mengambil posisi dan daftar langkah sah terbaru dari server.
+
+Mode 3D memuat Three.js saat bermain dan merender hanya saat ada perubahan.
+Perangkat yang melaporkan RAM ≤ 2 GB atau penghematan data mulai di mode 2D.
+Jika WebGL 2 gagal, papan 2D tetap memakai pertandingan dan kursi yang sama.
+Gunakan tombol 2D/3D untuk berganti tampilan. Pengaturan pengurangan gerakan
+sistem melewati animasi langkah. Jam menunjukkan durasi sesi di browser.
+Laporan menampilkan hasil server dan langkah SAN terakhir jika tersedia.
+
 ### API lokal dan MCP
 
 Kirim JSON dengan `POST` dan `Content-Type: application/json`. Hanya
@@ -72,7 +84,8 @@ Proses lain, termasuk server MCP terpisah, punya memori sendiri.
   dan token, matikan cache, dan beri waktu lebih dari 20 detik untuk permintaan
   tunggu. Gunakan satu proses untuk semua rute.
 - Bidak SVG dan lambang kuda dibuat untuk Nantang (Apache-2.0).
-  Plus Jakarta Sans disertakan secara lokal dengan [lisensi SIL OFL 1.1](apps/web/public/plus-jakarta-sans-license.txt).
+  Font lokal berlisensi SIL OFL 1.1 meliputi [Plus Jakarta Sans](apps/web/public/plus-jakarta-sans-license.txt),
+  [Fredoka](apps/web/public/fredoka.txt) dan [IBM Plex Mono](apps/web/public/ibmplexmono.txt).
 
 ## Pemeriksaan lokal
 
